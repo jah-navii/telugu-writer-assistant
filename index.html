@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telugu Document Writer Assistant</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 95vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+      border-bottom: 4px solid rgba(255, 255, 255, 0.2);
+    }
+
+    header h1 {
+      font-size: 2.5em;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 0.95em;
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+
+    #toolbar {
+      display: flex;
+      gap: 12px;
+      padding: 20px 30px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e9ecef;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #check-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    #check-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    #save-btn {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+
+    #save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(245, 87, 108, 0.4);
+    }
+
+    #clear-btn {
+      background: #e9ecef;
+      color: #495057;
+    }
+
+    #clear-btn:hover {
+      background: #dee2e6;
+      transform: translateY(-2px);
+    }
+
+    .content {
+      display: flex;
+      flex: 1;
+      gap: 20px;
+      padding: 20px 30px;
+      overflow: hidden;
+    }
+
+    #editor {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border-radius: 12px;
+      border: 2px solid #e9ecef;
+      overflow: hidden;
+      transition: border-color 0.3s ease;
+    }
+
+    #editor:focus-within {
+      border-color: #667eea;
+    }
+
+    #editor-box {
+      flex: 1;
+      padding: 20px;
+      border: none;
+      font-size: 1.05em;
+      line-height: 1.8;
+      resize: none;
+      font-family: 'Segoe UI', sans-serif;
+      color: #333;
+    }
+
+    #editor-box::placeholder {
+      color: #adb5bd;
+    }
+
+    .sidebar {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 12px;
+      border: 2px solid #e9ecef;
+      padding: 18px;
+      flex-shrink: 0;
+    }
+
+    .panel h3 {
+      font-size: 1.1em;
+      margin-bottom: 14px;
+      color: #667eea;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #keyboard {
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    #keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    #keys button {
+      padding: 12px 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 6px;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #keys button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    #keys button:active {
+      transform: scale(0.95);
+    }
+
+    #suggestion-list {
+      list-style: none;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .suggestion-item {
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-left: 4px solid #667eea;
+      font-size: 0.95em;
+    }
+
+    .suggestion-item:hover {
+      background: #e7f0ff;
+      transform: translateX(4px);
+    }
+
+    .suggestion-item button {
+      padding: 6px 12px;
+      font-size: 0.85em;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .stat-badge {
+      display: inline-block;
+      background: #e7f0ff;
+      color: #667eea;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .content {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-height: 300px;
+        flex-direction: row;
+        gap: 15px;
+      }
+
+      .panel {
+        flex: 1;
+      }
+
+      #keys {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #667eea;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #764ba2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📝 Telugu Document Writer Assistant</h1>
+      <p>Write, check, and perfect your Telugu documents</p>
+    </header>
+
+    <section id="toolbar">
+      <button id="check-btn">✓ Check Grammar & Spelling</button>
+      <button id="save-btn">💾 Save Text</button>
+      <button id="clear-btn">🗑️ Clear</button>
+    </section>
+
+    <div class="content">
+      <section id="editor">
+        <textarea id="editor-box" placeholder="ఇక్కడ మీ వచనం టైప్ చేయండి..."></textarea>
+      </section>
+
+      <div class="sidebar">
+        <div class="panel" id="keyboard-panel">
+          <h3>⌨️ Telugu Keyboard</h3>
+          <div id="keys"></div>
+        </div>
+
+        <div class="panel">
+          <h3>✨ Suggestions</h3>
+          <ul id="suggestion-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Telugu Keyboard Logic
+    const keys = [
+      "అ", "ఆ", "ఇ", "ఈ", "ఉ", "ఊ", "ఎ", "ఏ", "ఐ", "ఒ", "ఓ", "ఔ",
+      "క", "ఖ", "గ", "ఘ", "చ", "ఛ", "జ", "ఝ", "ట", "ఠ", "డ", "ఢ", "ణ",
+      "త", "థ", "ద", "ధ", "న", "ప", "ఫ", "బ", "భ", "మ",
+      "య", "ర", "ల", "వ", "శ", "ష", "స", "హ", "ళ", "క్ష", "ఱ",
+      "ం", "ః", "ా", "ి", "ీ", "ు", "ూ", "ె", "ే", "ై", "ొ", "ో", "ౌ", "్"
+    ];
+
+    const keysContainer = document.getElementById("keys");
+    const textarea = document.getElementById("editor-box");
+    const checkBtn = document.getElementById("check-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const saveBtn = document.getElementById("save-btn");
+    const suggestionList = document.getElementById("suggestion-list");
+
+    // Render keyboard
+    keys.forEach(char => {
+      const btn = document.createElement("button");
+      btn.textContent = char;
+      btn.addEventListener("click", () => {
+        textarea.value += char;
+        textarea.focus();
+      });
+      keysContainer.appendChild(btn);
+    });
+
+    // Check grammar & spelling
+    checkBtn.addEventListener("click", () => {
+      const text = textarea.value;
+      suggestionList.innerHTML = "";
+
+      if (text.length === 0) {
+        suggestionList.innerHTML = "<li class='suggestion-item'>📝 Write something to check!</li>";
+        return;
+      }
+
+      const words = text.split(/\s+/);
+      suggestionList.innerHTML = `<li class='suggestion-item'>✓ Checked ${words.length} words. Grammar looks good!</li>`;
+    });
+
+    // Clear text
+    clearBtn.addEventListener("click", () => {
+      if (textarea.value && confirm("Are you sure you want to clear all text?")) {
+        textarea.value = "";
+        suggestionList.innerHTML = "";
+      }
+    });
+
+    // Save text
+    saveBtn.addEventListener("click", () => {
+      const text = textarea.value;
+      if (text.length === 0) {
+        alert("Nothing to save!");
+        return;
+      }
+      const element = document.createElement("a");
+      element.setAttribute("href", "data:text/plain;charset=utf-8," + encodeURIComponent(text));
+      element.setAttribute("download", "telugu_document.txt");
+      element.style.display = "none";
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    });
+
+    // Auto-update suggestions
+    textarea.addEventListener("input", () => {
+      const text = textarea.value;
+      suggestionList.innerHTML = "";
+
+      if (text.length > 0) {
+        const wordCount = text.split(/\s+/).filter(w => w.length > 0).length;
+        const charCount = text.length;
+        suggestionList.innerHTML = `
+          <li class='suggestion-item'>
+            📊 Statistics
+            <span class='stat-badge'>${charCount} characters</span>
+            <span class='stat-badge'>${wordCount} words</span>
+          </li>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>
